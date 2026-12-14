@@ -286,6 +286,20 @@ class Detect(unittest.TestCase):
         self.assertEqual(a["VOICE"][0], b["VOICE"][0])
         self.assertIn("not-just", b["VOICE"][1])
 
+    def test_readme_example_numbers(self):
+        """README.md and examples/README.md quote these scores; keep them true."""
+        expected = {"terrible-draft.txt": (14.4, "FLAGGED"),
+                    "terrible-draft.clean.txt": (34.9, "FLAGGED"),
+                    "terrible-draft.rewritten.txt": (84.3, "PASS")}
+        for name, (score, verdict) in expected.items():
+            with open(os.path.join(ROOT, "examples", name), encoding="utf-8") as fh:
+                _, got, v = self.run_text(fh.read())
+            self.assertEqual((round(got, 1), v), (score, verdict), name)
+        with open(os.path.join(ROOT, "examples", "terrible-draft.txt"), encoding="utf-8") as fh:
+            raw = fh.read()
+        with open(os.path.join(ROOT, "examples", "terrible-draft.clean.txt"), encoding="utf-8") as fh:
+            self.assertEqual(clean(raw), fh.read(), "regenerate terrible-draft.clean.txt")
+
     def test_humanize_improves_score(self):
         with open(os.path.join(ROOT, "examples", "terrible-draft.txt"), encoding="utf-8") as fh:
             raw = fh.read()
