@@ -27,3 +27,14 @@ figures, a named month, a concession, sentences of very different lengths.
 
 The rewritten post is illustrative. Its numbers are invented for the example,
 which is exactly what the skills will not do with your posts.
+
+## Carousel
+
+`carousel-slides.txt` is slide copy in the format `/li-carousel` writes. From
+the repo root:
+
+```bash
+python3 skills/li-carousel/carousel.py examples/carousel-slides.txt --handle @you --pdf carousel.pdf
+```
+
+That gives 9 numbered 1080x1350 pages, ready to upload as a document post.

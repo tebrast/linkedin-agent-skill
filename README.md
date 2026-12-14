@@ -41,8 +41,9 @@ Or as a plugin:
 
 Project-local instead of global: copy the same folders into your repo's
 `.claude/skills/`. No Claude Code at all? Paste any single `SKILL.md` at the
-top of a chat and it runs as a mode - you lose the two Python tools, which is
-most of the point of `/li-human`, but the rest works.
+top of a chat and it runs as a mode - you lose the Python tools, which are
+most of the point of `/li-human` and all of the carousel PDF, but the rest
+works.
 
 Then spend ten minutes on `templates/voice.md`. Copy it to
 `~/.claude/linkedin/voice.md` and fill it in, or paste three of your own posts
@@ -59,7 +60,7 @@ copy reads that file. Skip it and everything comes out sounding like everyone el
 | `/li-profile` | Scores your profile against a [12-part rubric](skills/li-profile/rubric.json) out of 100, then rewrites in fix-first order. |
 | `/li-plan` | The week. What to post, when to post it, and the 10 people to engage with. Writes `~/.claude/linkedin/plan.md`. |
 | `/li-human` | The humanizer. Two scripts that actually run. See below. |
-| `/li-carousel` | Document posts. Slide-by-slide copy, the cover that earns the swipe, and the PDF to upload. |
+| `/li-carousel` | Document posts. Slide-by-slide copy, the cover that earns the swipe, and the PDF to upload, built by [`carousel.py`](skills/li-carousel/carousel.py). |
 | `/li-repurpose` | One video, newsletter or transcript into a week of posts that each stand alone. |
 | `/li-dm` | The 200-character invite note, the first message, and the two follow-ups. Two. |
 | `/li-inbox` | Triages the inbox into lead / recruiter / peer / ask / spam, and tells you which tell gave the sequence away. |
@@ -180,9 +181,10 @@ skills/li-post/hooks.json        21 hook formulas: template, example, what it is
 skills/li-human/slop.json        the lexicon: 163 terms, 17 invisible classes, 11 structural tells
 skills/li-human/humanize.py      the three cleaning passes
 skills/li-human/detect.py        the five-check panel
+skills/li-carousel/carousel.py   slide copy -> numbered 1080x1350 HTML and PDF
 skills/li-profile/rubric.json    the 100-point profile score
 templates/voice.md               your voice profile. Fill this in first.
-examples/                        one terrible draft, humanized, then rewritten to PASS
+examples/                        a terrible draft taken to PASS, and a 9-slide carousel
 tests/                           python3 -m unittest discover -s tests
 ```
 

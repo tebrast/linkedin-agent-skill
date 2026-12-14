@@ -53,17 +53,27 @@ LAST     CTA        one action. Follow, comment a keyword, or the link. One.
 ## Making the PDF
 
 LinkedIn wants a PDF, 1080x1350 (4:5) for maximum feed real estate, under
-100MB, under 300 pages. Build it as HTML and print to PDF:
+100MB, under 300 pages. `carousel.py` in this folder builds exactly that from
+the approved copy. Write the slides to a file, one block per slide, separated
+by a line of `---`, headline first:
 
 ```bash
-# one page per slide, 1080x1350, no margins
-# then: Chrome headless --print-to-pdf, or any HTML-to-PDF you already use
+python3 carousel.py slides.txt --handle @them --pdf carousel.pdf
+python3 carousel.py slides.txt --handle @them --accent "#e4572e" --pdf carousel.pdf
 ```
 
-Write the HTML with one `<section>` per slide, `width:1080px; height:1350px;
-page-break-after:always`, a single accent colour, and type no smaller than
-28px - people read these on a phone at thumbnail size. If the user has a brand
-skill or design system in this project, use it and do not invent a palette.
+It writes `carousel.html` next to the PDF, one numbered 1080x1350 page per
+slide with the handle on every one, type never under 28px, and prints the PDF
+with whatever Chrome, Chromium or Edge it finds (`--chrome PATH` if it finds
+none; without one, open the HTML in a browser and print to PDF with margins
+set to None). It also warns on stderr for every rule in this file the copy
+breaks: slide count, cover length, headline length, body words. Fix those or
+tell the user why you kept them.
+
+The script is in this skill's folder, not the user's project: call it by that
+path. If the user has a brand skill or design system in the project, use its
+colour as `--accent`, or build the HTML from it by hand with the same
+1080x1350 page size, and do not invent a palette.
 
 ## Output
 
