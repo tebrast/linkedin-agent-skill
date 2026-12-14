@@ -24,6 +24,7 @@ Usage
   pbpaste | python3 humanize.py - --report
   python3 humanize.py draft.txt --json
   python3 humanize.py draft.txt -o clean.txt
+  python3 humanize.py draft.txt --keep leverage,robust   # words you really use
 """
 
 import argparse
@@ -143,6 +144,36 @@ def term_pattern(find):
     head = r"\b" if re.match(r"\w", find[0]) else ""
     tail = r"\b" if re.match(r"\w", find[-1]) else ""
     return re.compile(head + body + tail, re.IGNORECASE)
+
+
+def without_kept(lex, keep):
+    """Return a copy of the lexicon minus the words the user actually uses.
+
+    A kept word also keeps its inflections - keeping "leverage" keeps
+    "leverages", "leveraged" and "leveraging" - because voice.md lists words,
+    not every form of them. Matching is on the stem, so it is deliberately
+    loose for long words and exact for short ones.
+    """
+    kept = [k.strip().lower() for item in (keep or []) for k in item.split(",") if k.strip()]
+    if not kept:
+        return lex
+
+    def is_kept(find):
+        if find in kept:
+            return True
+        head = find.split()[0]
+        for k in kept:
+            if " " in k or len(k) < 5:
+                continue
+            stem = k[:-1] if k.endswith("e") else k
+            if head.startswith(stem) and len(head) <= len(k) + 4:
+                return True
+        return False
+
+    out = dict(lex)
+    out["words"] = [e for e in lex["words"] if not is_kept(e["find"])]
+    out["phrases"] = [e for e in lex["phrases"] if not is_kept(e["find"])]
+    return out
 
 
 DELETED = "\x01"   # marks where a phrase was cut, so the next word can be capitalised
@@ -268,6 +299,9 @@ def main():
     ap.add_argument("--report", action="store_true", help="print what changed, to stderr")
     ap.add_argument("--json", action="store_true", help="emit {text, report} as JSON")
     ap.add_argument("--lexicon", default=LEX, help="path to slop.json")
+    ap.add_argument("--keep", action="append", metavar="WORD",
+                    help="a lexicon word you really use and want left alone "
+                         "(repeatable, or comma-separated)")
     args = ap.parse_args()
 
     try:
@@ -276,7 +310,7 @@ def main():
         else:
             with open(args.input, encoding="utf-8") as fh:
                 raw = fh.read()
-        lex = load_lexicon(args.lexicon)
+        lex = without_kept(load_lexicon(args.lexicon), args.keep)
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as e:
         sys.exit(f"humanize.py: {e}")
     clean, report = humanize(raw, lex)

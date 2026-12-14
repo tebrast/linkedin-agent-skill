@@ -88,7 +88,10 @@ python3 detect.py before.txt after.txt       # prove the delta
   (leverage, leveraged, leveraging) with plain-English replacements - delve, leverage, robust, seamless, crucial, testament to, "in
   today's fast-paced world", "let that sink in" - with capitalisation preserved
   and URLs untouched. It lives in
-  [`slop.json`](skills/li-human/slop.json) and it is meant to be edited.
+  [`slop.json`](skills/li-human/slop.json) and it is meant to be edited. If
+  you really do say "leverage", list it under "Words I actually use" in
+  `voice.md` and the humanizer leaves it (and "leveraged") alone, via
+  `--keep`.
 
 **What gets flagged instead of fixed:** "It's not just X, it's Y", rule-of-three
 triads, one-word rhetorical questions, hashtag walls, reflex engagement bait,

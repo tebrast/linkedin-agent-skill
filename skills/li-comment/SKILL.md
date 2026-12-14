@@ -86,8 +86,8 @@ If the user wants an engagement round, ask for the 5-10 posts as pasted text
 in one message, return one comment each in a single block, and keep a running
 note of who they have already commented on this week in
 `~/.claude/linkedin/log.md`, one line per comment in the shape `/li-post`
-uses: `2026-09-09  comment  Name (Role, Company)`. Commenting on the same three people every day is
-visible and it looks like what it is.
+uses: `2026-09-09  comment  Name (Role, Company)`. Commenting on the same
+three people every day is visible and it looks like what it is.
 
 ## Never
 

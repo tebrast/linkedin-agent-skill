@@ -1,7 +1,7 @@
 # voice.md
 
 Copy this to `~/.claude/linkedin/voice.md` and fill it in. Every skill in the
-pack reads it. Ten minutes here is the difference between drafts you post and
+pack that writes copy reads it. Ten minutes here is the difference between drafts you post and
 drafts you rewrite.
 
 If you would rather not fill it in by hand, paste three of your own posts into
@@ -20,7 +20,8 @@ at the answers.
 ## What I sound like
 
 - **Three of my own posts that sound most like me:** (paste them, or link them)
-- **Words I actually use:**
+- **Words I actually use:** (if any are on the humanizer's slop list, such as
+  "leverage", it will leave them alone instead of replacing them)
 - **Words I would never use:**
 - **Sentence length:** (short and punchy / mixed / long and considered)
 - **Do I swear:** (yes / mild / no)

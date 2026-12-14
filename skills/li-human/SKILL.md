@@ -28,8 +28,11 @@ python3 detect.py before.txt after.txt         # prove the delta
 
 Both read `slop.json`, which is the lexicon: 160+ stock words, phrases and
 inflections with plain-English replacements, 17 invisible character classes, 11 typographic
-substitutions, and 11 structural tells. It is meant to be edited. If the user
-has a word they always use that the lexicon strips, remove it from the file.
+substitutions, and 11 structural tells. It is meant to be edited, but a reinstall overwrites it, so for words the user
+genuinely uses, pass `--keep` to both scripts instead. Take them from the
+"Words I actually use" line of `~/.claude/linkedin/voice.md`:
+`--keep leverage,robust`. A kept word keeps its inflections too (leveraged,
+leveraging), and detect.py stops counting it as slop.
 
 ## What gets fixed automatically
 

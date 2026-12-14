@@ -35,22 +35,16 @@ import unicodedata
 HERE = os.path.dirname(os.path.abspath(__file__))
 LEX = os.path.join(HERE, "slop.json")
 
+# Shared with humanize.py so the two can never disagree about what matches.
+sys.path.insert(0, HERE)
+from humanize import term_pattern, without_kept  # noqa: E402
+
 SENT_RE = re.compile(r"[^.!?\n]+[.!?]*")
 WORD_RE = re.compile(r"[A-Za-z'\u2019]+")
 CONTRACTIONS = re.compile(r"\b\w+['\u2019](?:s|t|re|ve|ll|d|m)\b", re.IGNORECASE)
 PRONOUNS = re.compile(r"\b(i|me|my|mine|we|us|our|you|your)\b", re.IGNORECASE)
 NUMBERS = re.compile(r"\b\d[\d,.]*%?\b|\$\d")
 PROPER = re.compile(r"(?<![.!?]\s)(?<!^)\b[A-Z][a-z]{2,}\b", re.MULTILINE)
-
-
-def term_pattern(find):
-    """Same matching rules as humanize.py: whitespace-flexible, curly or
-    straight apostrophe, and a word boundary only on a word-character end."""
-    body = "".join(r"\s+" if c == " " else "['\u2019]" if c == "'" else re.escape(c)
-                   for c in find)
-    head = r"\b" if re.match(r"\w", find[0]) else ""
-    tail = r"\b" if re.match(r"\w", find[-1]) else ""
-    return re.compile(head + body + tail, re.IGNORECASE)
 
 
 PLAIN = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"',
@@ -234,6 +228,8 @@ def main():
     ap.add_argument("compare", nargs="?", help="second file, to show before/after")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--lexicon", default=LEX)
+    ap.add_argument("--keep", action="append", metavar="WORD",
+                    help="a lexicon word you really use; not counted as slop")
     args = ap.parse_args()
 
     def read(path):
@@ -244,7 +240,7 @@ def main():
 
     try:
         with open(args.lexicon, encoding="utf-8") as fh:
-            lex = json.load(fh)
+            lex = without_kept(json.load(fh), args.keep)
         targets = [(args.input, read(args.input))]
         if args.compare:
             targets.append((args.compare, read(args.compare)))

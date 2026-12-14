@@ -217,6 +217,35 @@ class HumanizeLexicon(unittest.TestCase):
         self.assertIn('"It\'s not just X, it\'s Y"', [f["name"] for f in report["structures"]])
 
 
+class KeepWords(unittest.TestCase):
+    def test_kept_word_and_inflections_survive(self):
+        lex = humanize.without_kept(LEX, ["leverage"])
+        out, _ = humanize.humanize("We leveraged robust tools. Leverage matters.", lex)
+        self.assertEqual(out, "We leveraged solid tools. Leverage matters.\n")
+
+    def test_comma_separated_and_phrases(self):
+        lex = humanize.without_kept(LEX, ["leverage, robust", "deep dive"])
+        out, _ = humanize.humanize("A robust deep dive.", lex)
+        self.assertEqual(out, "A robust deep dive.\n")
+
+    def test_short_words_match_exactly(self):
+        # Keeping 'thus' must not keep anything else that starts with 'thu'.
+        lex = humanize.without_kept(LEX, ["thus"])
+        removed = {e["find"] for e in LEX["words"]} - {e["find"] for e in lex["words"]}
+        self.assertEqual(removed, {"thus"})
+
+    def test_original_lexicon_untouched(self):
+        n = len(LEX["words"])
+        humanize.without_kept(LEX, ["leverage"])
+        self.assertEqual(len(LEX["words"]), n)
+
+    def test_detect_cli_respects_keep(self):
+        text = "We leveraged it. " * 3
+        out = subprocess.run([sys.executable, os.path.join(HUMAN, "detect.py"), "-", "--json",
+                              "--keep", "leverage"], input=text, capture_output=True, text=True)
+        self.assertIn("0 stock terms", json.loads(out.stdout)["checks"]["SLOP DENSITY"]["detail"])
+
+
 class Detect(unittest.TestCase):
     def run_text(self, text):
         return detect.run(text, LEX)
