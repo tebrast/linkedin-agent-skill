@@ -301,7 +301,20 @@ def render_report(report, out=sys.stderr):
     print("", file=out)
 
 
+def utf8_stdio():
+    """Read and write UTF-8 whatever the console's code page is.
+
+    On Windows the default can be cp1252, which cannot read an emoji or
+    curly quote from a pipe, or print the report's em dash, and crashes.
+    """
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8",
+                               errors="strict" if stream is sys.stdin else "replace")
+
+
 def main():
+    utf8_stdio()
     ap = argparse.ArgumentParser(description="Strip the machine fingerprint out of a draft.")
     ap.add_argument("input", nargs="?", default="-", help="file, or - for stdin")
     ap.add_argument("-o", "--out", help="write cleaned text here instead of stdout")

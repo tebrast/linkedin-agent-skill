@@ -316,6 +316,15 @@ class CommandLine(unittest.TestCase):
             self.assertNotIn("Traceback", r.stderr)
             self.assertIn("No such file", r.stderr)
 
+    def test_windows_code_page_does_not_crash(self):
+        """cp1252 consoles could not read curly quotes/emoji or print the report."""
+        env = dict(os.environ, PYTHONIOENCODING="cp1252")
+        text = "It is \u201ccrucial\u201d \u2014 really \U0001F680."
+        r = subprocess.run([sys.executable, os.path.join(HUMAN, "humanize.py"), "-", "--report"],
+                           input=text.encode("utf-8"), capture_output=True, env=env)
+        self.assertEqual(r.returncode, 0, r.stderr.decode("utf-8", "replace"))
+        self.assertEqual(r.stdout.decode("utf-8"), 'It is "important", really \U0001F680.\n')
+
     def test_detect_exit_codes_and_json(self):
         r = self.cli("detect.py", "-", "--json", stdin="")
         self.assertEqual(json.loads(r.stdout)["verdict"], "EMPTY")

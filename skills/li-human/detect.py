@@ -37,7 +37,7 @@ LEX = os.path.join(HERE, "slop.json")
 
 # Shared with humanize.py so the two can never disagree about what matches.
 sys.path.insert(0, HERE)
-from humanize import term_pattern, without_kept  # noqa: E402
+from humanize import term_pattern, utf8_stdio, without_kept  # noqa: E402
 
 SENT_RE = re.compile(r"[^.!?\n]+[.!?]*")
 WORD_RE = re.compile(r"[A-Za-z'\u2019]+")
@@ -223,6 +223,7 @@ def render(results, overall, verdict, label=None, out=sys.stdout):
 
 
 def main():
+    utf8_stdio()
     ap = argparse.ArgumentParser(description="Score how machine-written a draft looks.")
     ap.add_argument("input", nargs="?", default="-", help="file, or - for stdin")
     ap.add_argument("compare", nargs="?", help="second file, to show before/after")
