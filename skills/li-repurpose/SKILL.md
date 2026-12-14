@@ -19,6 +19,10 @@ gives a YouTube URL and there is a transcript tool available in the session,
 use it; otherwise ask them to paste the text. Read the whole thing before
 extracting anything.
 
+**Voice.** Read `~/.claude/linkedin/voice.md` if it exists and write in that
+voice. If it does not, say once that `/li-post` builds it from three past
+posts, and write plainly until then. Do not invent a voice.
+
 ## Extract, do not summarise
 
 A summary of a video is not a post. Nobody wants the summary. Go through the
@@ -43,8 +47,9 @@ Each extract becomes one post, and each post has to stand completely on its
 own - the reader has not seen the video and never will. Never write "as I
 mentioned in my latest video". The post is the thing.
 
-Assign a hook formula from `li-post/hooks.json` to each, and vary them: five
-posts from one source with the same hook shape reads as a content mill.
+Assign a hook formula to each from `hooks.json` in the sibling `li-post`
+skill folder, and vary them: five posts from one source with the same hook
+shape reads as a content mill.
 
 Order them across the week so the strongest claim goes first, the story goes
 midweek, and the mechanism post goes last, when people who liked the earlier

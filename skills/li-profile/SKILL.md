@@ -21,6 +21,10 @@ experience entries, plus whether they have a banner and featured section. A
 screenshot of the top card is enough for the first pass. Do not log into
 LinkedIn on their behalf.
 
+**Voice.** Read `~/.claude/linkedin/voice.md` if it exists and write in that
+voice. If it does not, say once that `/li-post` builds it from three past
+posts, and write plainly until then. Do not invent a voice.
+
 ## Score it
 
 Read `rubric.json` in this folder. Twelve items, 100 points, each with what

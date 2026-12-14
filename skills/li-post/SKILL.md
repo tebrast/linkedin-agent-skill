@@ -21,9 +21,11 @@ posted it.
    If it does not exist, ask for **three of their own past posts**, infer the
    voice from those, and write the file. Do not skip this and do not invent a
    voice. A post in the wrong voice is worse than no post.
-2. Read `hooks.json` in this folder. All 21 formulas, with templates, filled
+2. If `~/.claude/linkedin/plan.md` exists, check whether this post is one of
+   its slots and take the angle, hook number and posting time from there.
+3. Read `hooks.json` in this folder. All 21 formulas, with templates, filled
    examples, what each is for, and how each one usually gets ruined.
-3. If the idea is thin - "post about AI" - do not pad it. Ask one batched
+4. If the idea is thin - "post about AI" - do not pad it. Ask one batched
    question: what happened, to whom, and what did it cost or return. A post
    needs one specific true thing. Get it before writing.
 
@@ -71,8 +73,13 @@ Reply "yes" to log it, or tell me what to change.
 ```
 
 **5. Never publish.** This skill produces text. The user posts it. On "yes",
-append the post to `~/.claude/linkedin/log.md` with the date, the hook used
-and the first line, so `/li-audit` has a history to work from later.
+append one line to `~/.claude/linkedin/log.md`, so `/li-audit` has a history
+to work from later. `/li-comment` writes to the same file, so keep the shape:
+
+```
+2026-09-09  post     #17 Time Anchor  "Writing a proposal used to take me 5 hours."
+2026-09-09  comment  Dana Okafor (VP Sales, Northwind)
+```
 
 ## Rules that make the difference
 

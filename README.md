@@ -46,8 +46,8 @@ most of the point of `/li-human`, but the rest works.
 
 Then spend ten minutes on `templates/voice.md`. Copy it to
 `~/.claude/linkedin/voice.md` and fill it in, or paste three of your own posts
-into Claude and say "write my voice.md from these". Every skill reads that
-file. Skip it and everything comes out sounding like everyone else.
+into Claude and say "write my voice.md from these". Every skill that writes
+copy reads that file. Skip it and everything comes out sounding like everyone else.
 
 ## The eleven
 

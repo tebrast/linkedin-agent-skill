@@ -46,7 +46,8 @@ impressions and 40 comments beat the one with 12,000 impressions and 6.
 With the top 5 and bottom 5 side by side, look for what actually separates
 them, and be willing to conclude something the user will not like:
 
-- Hook formula. Which numbers from `hooks.json` are in the top 5?
+- Hook formula. Which numbers from `hooks.json` (in the sibling `li-post`
+  skill folder) are in the top 5?
 - Format. Text, document, image, video.
 - Length.
 - Theme.

@@ -27,6 +27,10 @@ If there is no specific reason to message this person today, say so. A message
 with no reason is what everyone else sends, and it is why their reply rate is
 2%.
 
+**Voice.** Read `~/.claude/linkedin/voice.md` if it exists and write in that
+voice. If it does not, say once that `/li-post` builds it from three past
+posts, and write plainly until then. Do not invent a voice.
+
 ## The invite note (200 characters)
 
 ```

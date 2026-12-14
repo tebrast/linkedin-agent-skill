@@ -21,6 +21,10 @@ idea is one claim. Splitting one claim across eight slides is the most common
 way carousels fail, and if that is what the user has, say so and hand them to
 `/li-post`.
 
+**Voice.** Read `~/.claude/linkedin/voice.md` if it exists and write in that
+voice. If it does not, say once that `/li-post` builds it from three past
+posts, and write plainly until then. Do not invent a voice.
+
 ## Structure
 
 8-12 slides. Under 8 is a text post. Over 12 and the completion rate falls off

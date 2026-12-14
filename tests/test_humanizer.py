@@ -92,6 +92,29 @@ class OtherDataFiles(unittest.TestCase):
             self.assertIn("description:", head)
 
 
+class SkillCrossReferences(unittest.TestCase):
+    """The SKILL.md files lean on each other; keep the references honest."""
+
+    def skill(self, name):
+        with open(os.path.join(ROOT, "skills", name, "SKILL.md"), encoding="utf-8") as fh:
+            return fh.read()
+
+    def test_hook_references_match_hooks_json(self):
+        with open(os.path.join(ROOT, "skills", "li-post", "hooks.json"), encoding="utf-8") as fh:
+            names = {h["id"]: h["name"] for h in json.load(fh)["hooks"]}
+        for name in os.listdir(os.path.join(ROOT, "skills")):
+            for num, label in re.findall(r"#(\d{1,2}) +([A-Z][a-z]+)", self.skill(name)):
+                self.assertIn(int(num), names, f"{name}: #{num}")
+                self.assertIn(label, names[int(num)], f"{name}: #{num} {label}")
+
+    def test_writing_skills_read_voice_profile(self):
+        """README promises every skill reads voice.md; the ones that write do."""
+        for name in os.listdir(os.path.join(ROOT, "skills")):
+            if name in ("li-human", "li-audit"):   # cleans / analyses, writes no new copy
+                continue
+            self.assertIn("~/.claude/linkedin/voice.md", self.skill(name), name)
+
+
 class HumanizeTypography(unittest.TestCase):
     def test_em_dash_mid_line_becomes_comma(self):
         self.assertEqual(clean("Fast — and cheap."), "Fast, and cheap.\n")

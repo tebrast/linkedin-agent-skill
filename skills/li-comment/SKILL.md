@@ -21,6 +21,10 @@ it). If they paste a screenshot, read it. If they give you a URL you cannot
 open, ask them to paste the text - do not guess what the post said, and do not
 use browser automation to scrape the feed.
 
+**Voice.** Read `~/.claude/linkedin/voice.md` if it exists and write in that
+voice. If it does not, say once that `/li-post` builds it from three past
+posts, and write plainly until then. Do not invent a voice.
+
 ## The nine comment types
 
 Pick by what the post actually is. Never default to type 1.
@@ -81,7 +85,8 @@ part people reply to.
 If the user wants an engagement round, ask for the 5-10 posts as pasted text
 in one message, return one comment each in a single block, and keep a running
 note of who they have already commented on this week in
-`~/.claude/linkedin/log.md`. Commenting on the same three people every day is
+`~/.claude/linkedin/log.md`, one line per comment in the shape `/li-post`
+uses: `2026-09-09  comment  Name (Role, Company)`. Commenting on the same three people every day is
 visible and it looks like what it is.
 
 ## Never

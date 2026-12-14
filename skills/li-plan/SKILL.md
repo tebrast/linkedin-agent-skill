@@ -40,8 +40,8 @@ Mix across the week, never two of the same type back to back:
 | **Offer** | 1 per fortnight | what you sell, said plainly, no apology |
 
 For each slot give: the theme, the specific angle drawn from what actually
-happened this week, and the hook formula number from `li-post/hooks.json` that
-fits it. Not a topic - an angle. "AI" is not a plan. "The proposal we lost
+happened this week, and the number of the hook formula that fits it, from
+`hooks.json` in the sibling `li-post` skill folder. Not a topic - an angle. "AI" is not a plan. "The proposal we lost
 because our AI draft had an em dash in it" is a post.
 
 ## When to post

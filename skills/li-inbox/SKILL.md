@@ -18,6 +18,10 @@ what is worth writing.
 The user pastes the messages. Screenshots are fine. Do not log into their
 account or read their inbox with a browser tool.
 
+**Voice.** Read `~/.claude/linkedin/voice.md` if it exists and write in that
+voice. If it does not, say once that `/li-post` builds it from three past
+posts, and write plainly until then. Do not invent a voice.
+
 ## Sort into five
 
 | bucket | signal | action |
