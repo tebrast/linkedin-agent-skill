@@ -1,6 +1,7 @@
 # Overnight report: linkedin-agent-skill
 
-Branch: `claude/clever-mendel-b333te`, pushed. 5 commits on top of `add2c23`.
+Branch: `claude/clever-mendel-b333te`, pushed. 13 commits on top of `add2c23`
+(two rounds: overnight, then a second round after you said "don't stop").
 No pull request opened, nothing merged to main. This file is committed to the
 work branch only; delete it before merging.
 
@@ -64,6 +65,35 @@ found 0 failures.
   green** on the last commit (`fecaa34`). The two earlier red runs were the
   Python-version problem, not test failures.
 
+## Round 2, after "don't stop"
+
+- **`--keep` for your own words.** voice.md asks for "Words I actually use",
+  and the humanizer was deleting any of them that were on its list. The only
+  workaround was editing `slop.json`, which a reinstall overwrites. Now
+  `--keep leverage` leaves "leverage", "leveraged" and "leveraging" alone,
+  and the skill takes the list from voice.md.
+- **`except_next` guards in the lexicon.** A word that comes next can mark a
+  literal use: "landscape photographer", "foster care", "vital signs",
+  "harness racing" are no longer rewritten. "The AI landscape" still is.
+- **`/li-carousel` builds the PDF it promised.** Its "Making the PDF" section
+  was a bash block with two comments in it and no command. `carousel.py`
+  turns slide copy into numbered 1080x1350 pages and prints the PDF with any
+  Chrome it finds. It also warns when the copy breaks the skill's own rules.
+  I verified the PDF page by page here and in CI (9 pages, 810x1013pt).
+  `examples/carousel-slides.txt` builds it.
+- **Windows crash fixed.** Under a cp1252 console, humanize.py crashed while
+  printing its report and couldn't read curly quotes or emoji piped in. All
+  three scripts now use UTF-8.
+- **Characters are counted with code.** li-dm's 200-character invite limit
+  and li-post's length receipt said "count them", and a model counting by eye
+  drifts. Both skills now say to measure with code.
+- **A test pins the example scores** (14.4 / 34.9 / 84.3) quoted in the
+  READMEs, so they can't go stale again.
+- I also checked every example in the skills and hooks.json against the
+  humanizer's own rules: no slop words, no em dashes. They're clean.
+
+Test count: 45 → 60, including a real PDF render. CI is green.
+
 ## What I did NOT fix, because those calls are yours
 
 1. **detect.py penalises iPhones.** It treats curly quotes as "characters a
@@ -75,10 +105,11 @@ found 0 failures.
    flagged?" gets a false REVIEW. That's the exact use case the skill sells.
    My recommendation: weight curly quotes at about a quarter of their current
    weight, and fix the docstring.
-2. **The lexicon does collateral damage.** `landscape→market` turns "landscape
-   photographer" into "market photographer". `journey→process`,
-   `harness→use`, `vital→important` and `foster→build` break literal uses
-   ("foster care"). It's a global find-and-replace with no context.
+2. **The lexicon still does some collateral damage.** In round 2 I stopped the
+   worst of it without removing any words: "landscape photographer", "foster
+   care" and "vital signs" now survive (see below). `journey→process` and
+   `realm→world` still misfire on literal uses. Whether those words belong on
+   the list at all is your call.
 3. **The humanizer makes BURSTINESS worse.** It deletes short punchy lines
    ("Let that sink in."), which leaves sentences more uniform: 61 → 41 on the
    example. The tool is fighting its own scorer.
@@ -98,7 +129,7 @@ attribution isn't my call. But be clear about the consequence. **Anyone who
 follows this README installs his repo, not yours, and gets none of
 tonight's fixes.** So decide which of these you're doing:
 
-- **Contributing upstream?** Then these 5 commits should become a PR to his
+- **Contributing upstream?** Then these commits should become a PR to his
   repo. That's the highest-leverage move here: the fixes reach everyone who
   installs it.
 - **Forking to maintain your own version?** Then the install URLs, the
