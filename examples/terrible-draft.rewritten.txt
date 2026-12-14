@@ -1,0 +1,9 @@
+We moved our weekly pipeline report off spreadsheets in March. It took 6 weeks, not the 2 I promised.
+
+The tool wasn't the hard part. Getting 4 regional leads to agree on what counts as a qualified lead was. We argued about it for three meetings.
+
+What changed: the Monday report now builds itself by 7am. Nobody pastes numbers at midnight on Sunday anymore. Forecast misses dropped from 22% to 9% over the quarter, which I'd love to take credit for, but mostly it's that everyone is finally looking at the same number.
+
+If you're doing this, settle the definitions before you touch the tooling.
+
+#salesops #forecasting

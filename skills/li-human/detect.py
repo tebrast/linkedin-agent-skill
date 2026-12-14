@@ -19,6 +19,9 @@ Usage
   pbpaste | python3 detect.py -
   python3 detect.py draft.txt --json
   python3 detect.py before.txt after.txt      # compare two drafts
+
+Exit status is 0 when the (last) draft is PASS and 1 otherwise, with or
+without --json, so it can gate a script.
 """
 
 import argparse
@@ -48,6 +51,11 @@ def term_pattern(find):
     head = r"\b" if re.match(r"\w", find[0]) else ""
     tail = r"\b" if re.match(r"\w", find[-1]) else ""
     return re.compile(head + body + tail, re.IGNORECASE)
+
+
+PLAIN = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"',
+                       "\u00a0": " ", "\u202f": " ", "\u2009": " ", "\u2007": " ",
+                       "\u2003": " ", "\u2002": " "})
 
 
 def clamp(n):
@@ -139,9 +147,13 @@ def check_voice(text, lex):
     person = len(PRONOUNS.findall(text)) * per100
     tells = 0
     names = []
+    # The structure regexes are written against plain ASCII punctuation, so
+    # scan a copy with curly quotes and hard spaces flattened - otherwise
+    # "It’s not just X" slips past on the raw, un-humanized draft.
+    plain = text.translate(PLAIN)
     for s in lex["structures"]:
         try:
-            n = len(re.compile(s["regex"], re.MULTILINE).findall(text))
+            n = len(re.compile(s["regex"], re.MULTILINE).findall(plain))
         except re.error:
             continue
         if n:
@@ -251,9 +263,10 @@ def main():
             "verdict": verdict,
         })
 
+    code = 0 if payload[-1]["verdict"] == "PASS" else 1
     if args.json:
         print(json.dumps(payload if args.compare else payload[0], indent=2))
-        return
+        sys.exit(code)
 
     for (name, _), (results, overall, verdict) in zip(targets, runs):
         render(results, overall, verdict, label=os.path.basename(name) if args.compare else None)
@@ -263,7 +276,7 @@ def main():
         print(f"  {a['human_score']:.1f} {a['verdict']}  ->  "
               f"{b['human_score']:.1f} {b['verdict']}   ({delta:+.1f})\n")
 
-    sys.exit(0 if payload[-1]["verdict"] == "PASS" else 1)
+    sys.exit(code)
 
 
 if __name__ == "__main__":

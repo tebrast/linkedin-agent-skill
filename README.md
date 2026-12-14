@@ -84,8 +84,8 @@ python3 detect.py before.txt after.txt       # prove the delta
   are invisible in every editor you own.
 - **Typography.** Em dash to comma, en dash to hyphen, curly quotes to
   straight, ellipsis to three dots.
-- **The lexicon.** 113 stock words and phrases with plain-English
-  replacements - delve, leverage, robust, seamless, crucial, testament to, "in
+- **The lexicon.** 163 stock words, phrases and their common inflections
+  (leverage, leveraged, leveraging) with plain-English replacements - delve, leverage, robust, seamless, crucial, testament to, "in
   today's fast-paced world", "let that sink in" - with capitalisation preserved
   and URLs untouched. It lives in
   [`slop.json`](skills/li-human/slop.json) and it is meant to be edited.
@@ -108,25 +108,39 @@ those are handed back for a rewrite rather than mangled by a regex.
 The verdict weights the mean at 60% and the **weakest single check** at 40%,
 because a detector only needs one signal to fire.
 
-Run against a deliberately terrible draft:
+Run against a deliberately terrible draft,
+[`examples/terrible-draft.txt`](examples/terrible-draft.txt):
 
 ```
-  BURSTINESS    ##################......  73.0
-  SPECIFICITY   ######################## 100.0
-  SLOP DENSITY  ........................   0.0    19 stock terms, 24.1 per 100 words
-  FINGERPRINT   ........................   0.0    1 invisible, 1 em dash, 3 curly quote
-  VOICE         ########................  33.3    3 structural tells
+  BURSTINESS    ###############.........  61.0
+  SPECIFICITY   ........................   0.0    0 concrete markers
+  SLOP DENSITY  ........................   0.0    28 stock terms, 28.6 per 100 words
+  FINGERPRINT   ........................   0.0    1 invisible, 1 em dash, 4 curly quote, 1 hard space
+  VOICE         ##############..........  59.1    4 structural tells
   ------------------------------------------------------------
-  HUMAN SCORE   ######..................  24.8   FLAGGED
+  HUMAN SCORE   ###.....................  14.4   FLAGGED
 ```
 
 After `humanize.py`, with the flagged structures still unrewritten:
 
 ```
-  HUMAN SCORE   #################.......  69.7   REVIEW    (+44.9)
+  HUMAN SCORE   ########................  34.9   FLAGGED   (+20.5)
+```
+
+And after the hand rewrite the report asks for:
+
+```
+  HUMAN SCORE   ####################....  84.3   PASS
 ```
 
 The last stretch to PASS is the part the script deliberately leaves to you.
+All three files are in [`examples/`](examples/), so you can reproduce every
+number here.
+
+Short text (a comment, a DM) does not have enough sentences or words for
+BURSTINESS, SPECIFICITY or VOICE to mean anything. Those checks show `n/a`
+and are left out of the verdict instead of dragging it down. `detect.py`
+exits 0 on PASS and 1 otherwise, so it can gate a script.
 
 ## The fine print, which is the honest part
 
@@ -160,11 +174,13 @@ your name. If a draft needs a number you have not given, it comes back with
 
 ```
 skills/li-post/hooks.json        21 hook formulas: template, example, what it is for, how it gets ruined
-skills/li-human/slop.json        the lexicon: 113 terms, 17 invisible classes, 11 structural tells
+skills/li-human/slop.json        the lexicon: 163 terms, 17 invisible classes, 11 structural tells
 skills/li-human/humanize.py      the three cleaning passes
 skills/li-human/detect.py        the five-check panel
 skills/li-profile/rubric.json    the 100-point profile score
 templates/voice.md               your voice profile. Fill this in first.
+examples/                        one terrible draft, humanized, then rewritten to PASS
+tests/                           python3 -m unittest discover -s tests
 ```
 
 ## Credit

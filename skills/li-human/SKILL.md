@@ -14,14 +14,20 @@ description: >-
 Two tools live in this folder and they both actually run. Use them. Do not
 eyeball this.
 
+They live next to this `SKILL.md`, not in the user's project, so call them by
+this skill's folder: `~/.claude/skills/li-human/` for a global install,
+`.claude/skills/li-human/` for a project one, or wherever the plugin put it.
+A bare `python3 humanize.py` only works from inside that folder. Write the
+draft to a temp file first, or pipe it in with `-`.
+
 ```bash
 python3 humanize.py draft.txt --report        # clean it, show what changed
 python3 detect.py draft.txt                    # score it, five checks
 python3 detect.py before.txt after.txt         # prove the delta
 ```
 
-Both read `slop.json`, which is the lexicon: 100+ stock words and phrases with
-plain-English replacements, 17 invisible character classes, 11 typographic
+Both read `slop.json`, which is the lexicon: 160+ stock words, phrases and
+inflections with plain-English replacements, 17 invisible character classes, 11 typographic
 substitutions, and 11 structural tells. It is meant to be edited. If the user
 has a word they always use that the lexicon strips, remove it from the file.
 
@@ -76,6 +82,10 @@ PASS, and it is the part a script cannot do.
 The verdict weights the mean at 60% and the **weakest single check** at 40%,
 because a detector only needs one signal to fire. PASS needs an overall of 70+
 with no check below 55.
+
+On a short comment or DM, BURSTINESS, SPECIFICITY and VOICE show `n/a` (under
+4 sentences or 25 words) and are left out of the verdict. Do not pad a comment
+to make them score. `detect.py` exits 0 on PASS, 1 on anything else.
 
 ## Say this honestly
 
