@@ -189,6 +189,27 @@ class HumanizeLexicon(unittest.TestCase):
             once = clean(fh.read())
         self.assertEqual(clean(once), once)
 
+    def test_ellipsis_at_line_start_survives(self):
+        self.assertEqual(clean("…and then"), "...and then\n")
+        self.assertEqual(clean("Wait…\n…what"), "Wait...\n...what\n")
+
+    def test_no_dangling_comma(self):
+        self.assertEqual(clean("We won, and notably,"), "We won, and\n")
+
+    def test_idempotent_on_random_mixes(self):
+        """humanize(humanize(x)) == humanize(x) over seeded junk built from the lexicon."""
+        import random
+        rng = random.Random(1234)
+        atoms = [e["find"] for e in LEX["words"] + LEX["phrases"]] + [
+            "\u2014", " \u2014 ", "\u2013", "\n", "\n\n", "\u2014\n", "\n\u2014 ", "\u201c",
+            "\u2019", "\u2026", "\n\u2026", "\u200b", "\u00a0", ". ", ", ", "? ", ":", ";",
+            "https://x.com/a\u2014b", "e.g.,", "5\u201310", "We", "the team", "Notably,"]
+        for _ in range(1500):
+            text = "".join(rng.choice(atoms) + (" " if rng.random() < .6 else "")
+                           for _ in range(rng.randint(1, 20)))
+            once = clean(text)
+            self.assertEqual(clean(once), once, repr(text))
+
     def test_structures_flagged_not_rewritten(self):
         text = "It's not just a tool, it's a mindset."
         out, report = humanize.humanize(text, LEX)

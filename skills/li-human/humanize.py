@@ -116,7 +116,7 @@ def pass_typographic(text, lex):
         else:
             text = text.replace(ch, entry["to"])
     # A comma inserted before existing punctuation reads wrong.
-    text = re.sub(r",[ \t]*([,.;:!?])", r"\1", text)
+    text = re.sub(r"(?:,[ \t]*)+([,.;:!?])", r"\1", text)
     text = re.sub(r",[ \t]*\n", "\n", text)
     return text, hits
 
@@ -174,9 +174,10 @@ def pass_lexical(text, lex):
     text = text.replace(DELETED, "")
     # Clean up after deletions.
     text = re.sub(r"(?<=\S)[ \t]{2,}", " ", text)
-    text = re.sub(r"(?m)^[ \t]*([,.;:])\s*", "", text)
-    text = re.sub(r"\s+([,.;:!?])", r"\1", text)
+    text = re.sub(r"(?m)^[ \t]*(?:(?:[,;:]|\.(?!\.))\s*)+", "", text)   # not an ellipsis
+    text = re.sub(r"[ \t]+([,.;:!?])", r"\1", text)
     text = re.sub(r",[ \t]*([.;:!?])", r"\1", text)
+    text = re.sub(r",[ \t]*\n", "\n", text)
     text = re.sub(r"(?m)[ \t]+$", "", text)
     text = re.sub(r"\n{3,}", "\n\n", text)
     # An em dash that became a comma, followed by a sentence connective, leaves
@@ -217,7 +218,8 @@ def humanize(text, lex):
     text, typo = pass_typographic(text, lex)
     text, lexi = pass_lexical(text, lex)
     text = restore_urls(text, urls)
-    return text.strip() + "\n", {
+    text = re.sub(r"[ \t]*,+$", "", text.strip())   # a dangling comma at the very end
+    return text + "\n", {
         "invisible": inv,
         "typographic": typo,
         "lexical": lexi,
