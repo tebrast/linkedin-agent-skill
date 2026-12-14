@@ -42,9 +42,10 @@ The turn   one line that reframes what came before.
 Close      one specific question, or one instruction. Never both.
 ```
 
-Length: 900-1,300 characters is the working range for a text post. Under 400
-reads as a thought, not a post. Over 2,000 needs to earn every line, and the
-"see more" tap has to be paid for by line 2.
+Length: 900-1,300 characters is the working range for a text post. Measure
+the draft and the hook line with code, not by eye, and report the real number
+in the receipt. Under 400 reads as a thought, not a post. Over 2,000 needs to
+earn every line, and the "see more" tap has to be paid for by line 2.
 
 ## The loop
 

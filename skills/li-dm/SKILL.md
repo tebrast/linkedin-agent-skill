@@ -38,7 +38,9 @@ posts, and write plainly until then. Do not invent a voice.
 ```
 
 The note asks for nothing. It exists to make the accept obvious. Under 200
-characters including spaces - count them and show the count.
+characters including spaces - count them and show the count. Count with
+code (`python3 -c "print(len(open('note.txt').read().strip()))"` or `wc -m`),
+never by eye: an estimate is how a 214-character note gets cut off.
 
 ```
 Saw your post on killing the discovery call - we did the same thing in March
