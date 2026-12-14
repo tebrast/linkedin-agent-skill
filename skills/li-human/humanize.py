@@ -132,18 +132,27 @@ def _match_case(src, repl):
     return repl
 
 
-def term_pattern(find):
+def term_pattern(find, except_next=()):
     """Regex for one lexicon entry.
 
     Spaces match any run of whitespace, a straight apostrophe also matches a
     curly one, and the word boundary is only asserted on an end that is a
     word character - so "what are your thoughts?" can match at end of line.
+
+    except_next lists words that mark a literal use, so the term is left alone
+    when one follows it: "landscape photographer", "foster care", "vital signs".
+    A trailing * matches any ending ("photograph*").
     """
     body = "".join(r"\s+" if c == " " else "['\u2019]" if c == "'" else re.escape(c)
                    for c in find)
     head = r"\b" if re.match(r"\w", find[0]) else ""
     tail = r"\b" if re.match(r"\w", find[-1]) else ""
-    return re.compile(head + body + tail, re.IGNORECASE)
+    guard = ""
+    if except_next:
+        alts = "|".join(re.escape(w[:-1]) + r"\w*" if w.endswith("*") else re.escape(w) + r"\b"
+                        for w in except_next)
+        guard = r"(?![ \t]+(?:" + alts + "))"
+    return re.compile(head + body + tail + guard, re.IGNORECASE)
 
 
 def without_kept(lex, keep):
@@ -186,7 +195,7 @@ def pass_lexical(text, lex):
                      key=lambda e: len(e["find"]), reverse=True)
     for entry in entries:
         find = entry["find"]
-        pattern = term_pattern(find)
+        pattern = term_pattern(find, entry.get("except_next", ()))
         found = pattern.findall(text)
         if not found:
             continue

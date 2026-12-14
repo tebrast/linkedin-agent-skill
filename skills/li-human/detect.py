@@ -104,7 +104,7 @@ def check_slop(text, lex):
     # and not two (it also contains "testament to").
     entries = sorted(lex["words"] + lex["phrases"], key=lambda e: len(e["find"]), reverse=True)
     for entry in entries:
-        text, n = term_pattern(entry["find"]).subn(" ", text)
+        text, n = term_pattern(entry["find"], entry.get("except_next", ())).subn(" ", text)
         if n:
             hits += n
             found.append(entry["find"])

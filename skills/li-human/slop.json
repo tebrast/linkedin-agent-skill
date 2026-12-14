@@ -259,7 +259,8 @@
     {
       "find": "harness",
       "replace": "use",
-      "family": "verbs"
+      "family": "verbs",
+      "except_next": ["racing", "race*", "strap*"]
     },
     {
       "find": "harnessing",
@@ -289,22 +290,26 @@
     {
       "find": "foster",
       "replace": "build",
-      "family": "verbs"
+      "family": "verbs",
+      "except_next": ["care", "parent*", "child*", "home*", "famil*", "kid*", "mom*", "dad*", "mother*", "father*", "pet*", "dog*", "cat*"]
     },
     {
       "find": "fosters",
       "replace": "builds",
-      "family": "verbs"
+      "family": "verbs",
+      "except_next": ["kid*", "child*", "pet*", "dog*", "cat*", "animal*"]
     },
     {
       "find": "fostered",
       "replace": "built",
-      "family": "verbs"
+      "family": "verbs",
+      "except_next": ["kid*", "child*", "pet*", "dog*", "cat*", "animal*"]
     },
     {
       "find": "fostering",
       "replace": "building",
-      "family": "verbs"
+      "family": "verbs",
+      "except_next": ["kid*", "child*", "pet*", "dog*", "cat*", "animal*"]
     },
     {
       "find": "facilitate",
@@ -544,7 +549,8 @@
     {
       "find": "vital",
       "replace": "important",
-      "family": "adjectives"
+      "family": "adjectives",
+      "except_next": ["sign*", "statistic*", "record*"]
     },
     {
       "find": "comprehensive",
@@ -649,7 +655,8 @@
     {
       "find": "landscape",
       "replace": "market",
-      "family": "nouns"
+      "family": "nouns",
+      "except_next": ["photograph*", "photo*", "architect*", "painting*", "painter*", "design*", "garden*", "mode", "orientation", "lighting"]
     },
     {
       "find": "journey",

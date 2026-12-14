@@ -39,7 +39,9 @@ class LexiconIntegrity(unittest.TestCase):
 
     def test_entries_well_formed(self):
         for e in LEX["words"] + LEX["phrases"]:
-            self.assertEqual(set(e), {"find", "replace", "family"}, e)
+            self.assertTrue({"find", "replace", "family"} <= set(e) <= {"find", "replace", "family", "except_next"}, e)
+            for w in e.get("except_next", []):
+                self.assertRegex(w, r"^[a-z]+\*?$", e)
             self.assertEqual(e["find"], e["find"].strip(), e)
             self.assertEqual(e["find"], e["find"].lower(), e)
 
@@ -178,6 +180,13 @@ class HumanizeLexicon(unittest.TestCase):
 
     def test_indentation_preserved(self):
         self.assertEqual(clean("Keep  this\n    indented"), "Keep this\n    indented\n")
+
+    def test_literal_uses_left_alone(self):
+        self.assertEqual(clean("A landscape photographer."), "A landscape photographer.\n")
+        self.assertEqual(clean("The AI landscape is shifting."), "The AI market is shifting.\n")
+        self.assertEqual(clean("We do foster care. We foster trust."),
+                         "We do foster care. We build trust.\n")
+        self.assertEqual(clean("Check vital signs."), "Check vital signs.\n")
 
     def test_word_boundaries(self):
         # 'thus' must not fire inside 'enthusiast', nor 'vital' inside 'revitalize'.

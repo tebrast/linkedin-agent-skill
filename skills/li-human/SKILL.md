@@ -34,6 +34,12 @@ genuinely uses, pass `--keep` to both scripts instead. Take them from the
 `--keep leverage,robust`. A kept word keeps its inflections too (leveraged,
 leveraging), and detect.py stops counting it as slop.
 
+An entry can also carry `"except_next"`: words that mark a literal use, so the
+term is left alone when one follows it. That is how "landscape photographer",
+"foster care" and "vital signs" survive while "the AI landscape" does not. A
+trailing `*` matches any ending. Add to these lists rather than deleting a
+term outright.
+
 ## What gets fixed automatically
 
 **1. Invisible characters.** Zero-width spaces and joiners, word joiners,
