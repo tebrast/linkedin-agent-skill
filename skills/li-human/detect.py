@@ -33,11 +33,21 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 LEX = os.path.join(HERE, "slop.json")
 
 SENT_RE = re.compile(r"[^.!?\n]+[.!?]*")
-WORD_RE = re.compile(r"[A-Za-z']+")
-CONTRACTIONS = re.compile(r"\b\w+'(?:s|t|re|ve|ll|d|m)\b", re.IGNORECASE)
+WORD_RE = re.compile(r"[A-Za-z'\u2019]+")
+CONTRACTIONS = re.compile(r"\b\w+['\u2019](?:s|t|re|ve|ll|d|m)\b", re.IGNORECASE)
 PRONOUNS = re.compile(r"\b(i|me|my|mine|we|us|our|you|your)\b", re.IGNORECASE)
 NUMBERS = re.compile(r"\b\d[\d,.]*%?\b|\$\d")
 PROPER = re.compile(r"(?<![.!?]\s)(?<!^)\b[A-Z][a-z]{2,}\b", re.MULTILINE)
+
+
+def term_pattern(find):
+    """Same matching rules as humanize.py: whitespace-flexible, curly or
+    straight apostrophe, and a word boundary only on a word-character end."""
+    body = "".join(r"\s+" if c == " " else "['\u2019]" if c == "'" else re.escape(c)
+                   for c in find)
+    head = r"\b" if re.match(r"\w", find[0]) else ""
+    tail = r"\b" if re.match(r"\w", find[-1]) else ""
+    return re.compile(head + body + tail, re.IGNORECASE)
 
 
 def clamp(n):
@@ -63,7 +73,7 @@ def check_burstiness(text):
     """Humans vary sentence length hard. Models write even."""
     lens = [len(s.split()) for s in sentences(text)]
     if len(lens) < 4:
-        return 50.0, "too short to judge"
+        return None, "n/a - fewer than 4 sentences"
     mean = statistics.mean(lens)
     cv = statistics.pstdev(lens) / mean if mean else 0
     score = scale(cv, human=0.70, machine=0.22)
@@ -74,7 +84,7 @@ def check_specificity(text):
     """Numbers, names and concrete nouns. Slop is abstract."""
     w = words(text)
     if len(w) < 25:
-        return 50.0, "too short to judge"
+        return None, "n/a - fewer than 25 words"
     per100 = 100 / len(w)
     hits = len(NUMBERS.findall(text)) + len(set(PROPER.findall(text)))
     density = hits * per100
@@ -86,12 +96,13 @@ def check_slop(text, lex):
     """Stock vocabulary density against the lexicon."""
     w = words(text)
     if not w:
-        return 50.0, "empty"
+        return None, "n/a - no words"
     hits, found = 0, []
-    for entry in lex["words"] + lex["phrases"]:
-        pattern = re.compile(r"\b" + re.escape(entry["find"]).replace(r"\ ", r"\s+") + r"\b",
-                             re.IGNORECASE)
-        n = len(pattern.findall(text))
+    # Longest first, and blank each match out, so "a testament to" is one hit
+    # and not two (it also contains "testament to").
+    entries = sorted(lex["words"] + lex["phrases"], key=lambda e: len(e["find"]), reverse=True)
+    for entry in entries:
+        text, n = term_pattern(entry["find"]).subn(" ", text)
         if n:
             hits += n
             found.append(entry["find"])
@@ -109,7 +120,7 @@ def check_fingerprint(text):
     em = text.count("—")
     curly = sum(text.count(c) for c in "‘’“”")
     ellip = text.count("…")
-    nbsp = sum(text.count(c) for c in "   ")
+    nbsp = sum(text.count(c) for c in "\u00a0\u202f\u2009\u2007\u2003\u2002")
     total = invisible * 4 + em * 2 + curly + ellip + nbsp
     per1k = total * 1000 / max(len(text), 1)
     score = scale(per1k, human=0.0, machine=12.0)
@@ -122,7 +133,7 @@ def check_voice(text, lex):
     """Contractions, person, and the shapes models default to."""
     w = words(text)
     if len(w) < 25:
-        return 50.0, "too short to judge"
+        return None, "n/a - fewer than 25 words"
     per100 = 100 / len(w)
     contractions = len(CONTRACTIONS.findall(text)) * per100
     person = len(PRONOUNS.findall(text)) * per100
@@ -161,8 +172,13 @@ def run(text, lex):
     results["SLOP DENSITY"] = check_slop(text, lex)
     results["FINGERPRINT"] = check_fingerprint(text)
     results["VOICE"] = check_voice(text, lex)
-    scores = [results[c][0] for c in CHECKS]
+    # A check with too little text to judge is left out rather than scored a
+    # neutral 50: otherwise every short comment or DM lands on REVIEW and gets
+    # told to "fix" sentence variation it does not have room for.
+    scores = [results[c][0] for c in CHECKS if results[c][0] is not None]
     # The weakest check drags the verdict: a detector only needs one signal.
+    if not words(text):
+        return results, 0.0, "EMPTY"
     overall = statistics.mean(scores) * 0.6 + min(scores) * 0.4
     verdict = "PASS" if overall >= 70 and min(scores) >= 55 else (
         "REVIEW" if overall >= 50 else "FLAGGED")
@@ -174,18 +190,28 @@ def bar(score, width=24):
     return "#" * filled + "." * (width - filled)
 
 
+def judged(results):
+    return [c for c in CHECKS if results[c][0] is not None]
+
+
 def render(results, overall, verdict, label=None, out=sys.stdout):
     title = "AI DETECTION PANEL" + (f"  -  {label}" if label else "")
     print("\n" + title, file=out)
     print("=" * max(len(title), 62), file=out)
     for name in CHECKS:
         score, detail = results[name]
-        print(f"  {name:<13} {bar(score)} {score:5.1f}", file=out)
+        if score is None:
+            print(f"  {name:<13} {'':<24}   n/a", file=out)
+        else:
+            print(f"  {name:<13} {bar(score)} {score:5.1f}", file=out)
         print(f"  {'':<13} {detail}", file=out)
     print("-" * 62, file=out)
     print(f"  {'HUMAN SCORE':<13} {bar(overall)} {overall:5.1f}   {verdict}", file=out)
-    if verdict != "PASS":
-        weakest = min(CHECKS, key=lambda c: results[c][0])
+    n = len(judged(results))
+    if n < len(CHECKS):
+        print(f"  ({n} of {len(CHECKS)} checks apply - the text is too short for the rest)", file=out)
+    if verdict not in ("PASS", "EMPTY"):
+        weakest = min(judged(results), key=lambda c: results[c][0])
         print(f"\n  Weakest signal: {weakest}. Fix that first.", file=out)
     print("", file=out)
 
@@ -198,19 +224,29 @@ def main():
     ap.add_argument("--lexicon", default=LEX)
     args = ap.parse_args()
 
-    lex = json.load(open(args.lexicon, encoding="utf-8"))
-    read = lambda p: sys.stdin.read() if p == "-" else open(p, encoding="utf-8").read()
+    def read(path):
+        if path == "-":
+            return sys.stdin.read()
+        with open(path, encoding="utf-8") as fh:
+            return fh.read()
 
-    targets = [(args.input, read(args.input))]
-    if args.compare:
-        targets.append((args.compare, read(args.compare)))
+    try:
+        with open(args.lexicon, encoding="utf-8") as fh:
+            lex = json.load(fh)
+        targets = [(args.input, read(args.input))]
+        if args.compare:
+            targets.append((args.compare, read(args.compare)))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as e:
+        sys.exit(f"detect.py: {e}")
 
-    payload = []
+    payload, runs = [], []
     for name, text in targets:
         results, overall, verdict = run(text, lex)
+        runs.append((results, overall, verdict))
         payload.append({
             "source": name,
-            "checks": {k: {"score": round(v[0], 1), "detail": v[1]} for k, v in results.items()},
+            "checks": {k: {"score": None if v[0] is None else round(v[0], 1), "detail": v[1]}
+                       for k, v in results.items()},
             "human_score": round(overall, 1),
             "verdict": verdict,
         })
@@ -219,8 +255,7 @@ def main():
         print(json.dumps(payload if args.compare else payload[0], indent=2))
         return
 
-    for (name, text), p in zip(targets, payload):
-        results, overall, verdict = run(text, lex)
+    for (name, _), (results, overall, verdict) in zip(targets, runs):
         render(results, overall, verdict, label=os.path.basename(name) if args.compare else None)
     if args.compare:
         a, b = payload

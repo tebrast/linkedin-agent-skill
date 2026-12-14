@@ -102,17 +102,22 @@ def pass_typographic(text, lex):
             continue
         hits.append({"name": f"{ch} {entry['name']}", "count": n, "to": entry["to"].strip() or "(space)"})
         if ch == "—":
-            # " word — word " and "word—word" both collapse to a comma + space.
-            text = re.sub(r"\s*—\s*", ", ", text)
+            # Never cross a line break: a dash that opens a line is a list
+            # marker, one that ends a line is dropped, and only a dash inside
+            # a line becomes a comma (" word — word " and "word—word").
+            text = re.sub(r"(?m)^([ \t]*)—[ \t]*", r"\1- ", text)
+            text = re.sub(r"(?m)[ \t]*—[ \t]*$", "", text)
+            text = re.sub(r"[ \t]*—[ \t]*", ", ", text)
         elif ch == "–":
-            text = re.sub(r"\s*–\s*(?=\d)", "-", text)      # 5–10  -> 5-10
-            text = re.sub(r"\s+–\s+", ", ", text)            # used as em dash
+            text = re.sub(r"(?m)^([ \t]*)–[ \t]*", r"\1- ", text)  # list marker
+            text = re.sub(r"[ \t]*–[ \t]*(?=\d)", "-", text)      # 5–10  -> 5-10
+            text = re.sub(r"[ \t]+–[ \t]+", ", ", text)            # used as em dash
             text = text.replace("–", "-")
         else:
             text = text.replace(ch, entry["to"])
     # A comma inserted before existing punctuation reads wrong.
-    text = re.sub(r",\s*([,.;:!?])", r"\1", text)
-    text = re.sub(r",\s*\n", "\n", text)
+    text = re.sub(r",[ \t]*([,.;:!?])", r"\1", text)
+    text = re.sub(r",[ \t]*\n", "\n", text)
     return text, hits
 
 
@@ -126,6 +131,23 @@ def _match_case(src, repl):
     return repl
 
 
+def term_pattern(find):
+    """Regex for one lexicon entry.
+
+    Spaces match any run of whitespace, a straight apostrophe also matches a
+    curly one, and the word boundary is only asserted on an end that is a
+    word character - so "what are your thoughts?" can match at end of line.
+    """
+    body = "".join(r"\s+" if c == " " else "['\u2019]" if c == "'" else re.escape(c)
+                   for c in find)
+    head = r"\b" if re.match(r"\w", find[0]) else ""
+    tail = r"\b" if re.match(r"\w", find[-1]) else ""
+    return re.compile(head + body + tail, re.IGNORECASE)
+
+
+DELETED = "\x01"   # marks where a phrase was cut, so the next word can be capitalised
+
+
 def pass_lexical(text, lex):
     """Replace slop words and phrases. Longest first so phrases win."""
     hits = []
@@ -133,19 +155,29 @@ def pass_lexical(text, lex):
                      key=lambda e: len(e["find"]), reverse=True)
     for entry in entries:
         find = entry["find"]
-        pattern = re.compile(r"\b" + re.escape(find).replace(r"\ ", r"\s+") + r"\b",
-                             re.IGNORECASE)
+        pattern = term_pattern(find)
         found = pattern.findall(text)
         if not found:
             continue
         hits.append({"find": find, "replace": entry["replace"] or "(deleted)",
                      "count": len(found), "family": entry["family"]})
-        text = pattern.sub(lambda m: _match_case(m.group(0), entry["replace"]), text)
+        if entry["replace"]:
+            text = pattern.sub(lambda m: _match_case(m.group(0), entry["replace"]), text)
+        else:
+            # A deleted opener takes its trailing comma/colon with it:
+            # "Notably, revenue doubled" -> "revenue doubled", not ", revenue".
+            cut = re.compile(pattern.pattern + r"[ \t]*[,;:]?[ \t]*", re.IGNORECASE)
+            text = cut.sub(DELETED, text)
+    # Whatever follows a cut at the start of a sentence starts the sentence now.
+    text = re.sub(r"(^|[.!?][\"')\]]?[ \t]+)((?:\x01[ \t]*)+)([a-z])",
+                  lambda m: m.group(1) + m.group(3).upper(), text, flags=re.MULTILINE)
+    text = text.replace(DELETED, "")
     # Clean up after deletions.
-    text = re.sub(r"[ \t]{2,}", " ", text)
+    text = re.sub(r"(?<=\S)[ \t]{2,}", " ", text)
     text = re.sub(r"(?m)^[ \t]*([,.;:])\s*", "", text)
     text = re.sub(r"\s+([,.;:!?])", r"\1", text)
-    text = re.sub(r"(?m)^[ \t]+$", "", text)
+    text = re.sub(r",[ \t]*([.;:!?])", r"\1", text)
+    text = re.sub(r"(?m)[ \t]+$", "", text)
     text = re.sub(r"\n{3,}", "\n\n", text)
     # An em dash that became a comma, followed by a sentence connective, leaves
     # a splice ("is important, also, it's proof"). Promote it to a full stop.
@@ -236,8 +268,15 @@ def main():
     ap.add_argument("--lexicon", default=LEX, help="path to slop.json")
     args = ap.parse_args()
 
-    raw = sys.stdin.read() if args.input == "-" else open(args.input, encoding="utf-8").read()
-    lex = load_lexicon(args.lexicon)
+    try:
+        if args.input == "-":
+            raw = sys.stdin.read()
+        else:
+            with open(args.input, encoding="utf-8") as fh:
+                raw = fh.read()
+        lex = load_lexicon(args.lexicon)
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as e:
+        sys.exit(f"humanize.py: {e}")
     clean, report = humanize(raw, lex)
 
     if args.json:

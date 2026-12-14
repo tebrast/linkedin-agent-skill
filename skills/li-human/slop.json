@@ -157,6 +157,36 @@
       "family": "verbs"
     },
     {
+      "find": "delves into",
+      "replace": "looks at",
+      "family": "verbs"
+    },
+    {
+      "find": "delved into",
+      "replace": "looked at",
+      "family": "verbs"
+    },
+    {
+      "find": "delving into",
+      "replace": "looking at",
+      "family": "verbs"
+    },
+    {
+      "find": "delves",
+      "replace": "looks",
+      "family": "verbs"
+    },
+    {
+      "find": "delved",
+      "replace": "looked",
+      "family": "verbs"
+    },
+    {
+      "find": "delving",
+      "replace": "looking",
+      "family": "verbs"
+    },
+    {
       "find": "dive deep into",
       "replace": "get into",
       "family": "verbs"
@@ -177,6 +207,16 @@
       "family": "verbs"
     },
     {
+      "find": "leverages",
+      "replace": "uses",
+      "family": "verbs"
+    },
+    {
+      "find": "leveraged",
+      "replace": "used",
+      "family": "verbs"
+    },
+    {
       "find": "utilize",
       "replace": "use",
       "family": "verbs"
@@ -187,8 +227,48 @@
       "family": "verbs"
     },
     {
+      "find": "utilizes",
+      "replace": "uses",
+      "family": "verbs"
+    },
+    {
+      "find": "utilized",
+      "replace": "used",
+      "family": "verbs"
+    },
+    {
+      "find": "utilise",
+      "replace": "use",
+      "family": "verbs"
+    },
+    {
+      "find": "utilises",
+      "replace": "uses",
+      "family": "verbs"
+    },
+    {
+      "find": "utilised",
+      "replace": "used",
+      "family": "verbs"
+    },
+    {
+      "find": "utilising",
+      "replace": "using",
+      "family": "verbs"
+    },
+    {
       "find": "harness",
       "replace": "use",
+      "family": "verbs"
+    },
+    {
+      "find": "harnessing",
+      "replace": "using",
+      "family": "verbs"
+    },
+    {
+      "find": "harnessed",
+      "replace": "used",
       "family": "verbs"
     },
     {
@@ -197,8 +277,33 @@
       "family": "verbs"
     },
     {
+      "find": "embarked on",
+      "replace": "started",
+      "family": "verbs"
+    },
+    {
+      "find": "embarking on",
+      "replace": "starting",
+      "family": "verbs"
+    },
+    {
       "find": "foster",
       "replace": "build",
+      "family": "verbs"
+    },
+    {
+      "find": "fosters",
+      "replace": "builds",
+      "family": "verbs"
+    },
+    {
+      "find": "fostered",
+      "replace": "built",
+      "family": "verbs"
+    },
+    {
+      "find": "fostering",
+      "replace": "building",
       "family": "verbs"
     },
     {
@@ -207,8 +312,38 @@
       "family": "verbs"
     },
     {
+      "find": "facilitates",
+      "replace": "helps",
+      "family": "verbs"
+    },
+    {
+      "find": "facilitated",
+      "replace": "helped",
+      "family": "verbs"
+    },
+    {
+      "find": "facilitating",
+      "replace": "helping",
+      "family": "verbs"
+    },
+    {
       "find": "showcase",
       "replace": "show",
+      "family": "verbs"
+    },
+    {
+      "find": "showcases",
+      "replace": "shows",
+      "family": "verbs"
+    },
+    {
+      "find": "showcased",
+      "replace": "showed",
+      "family": "verbs"
+    },
+    {
+      "find": "showcasing",
+      "replace": "showing",
       "family": "verbs"
     },
     {
@@ -222,13 +357,53 @@
       "family": "verbs"
     },
     {
+      "find": "elevates",
+      "replace": "improves",
+      "family": "verbs"
+    },
+    {
+      "find": "elevating",
+      "replace": "improving",
+      "family": "verbs"
+    },
+    {
       "find": "streamline",
       "replace": "simplify",
       "family": "verbs"
     },
     {
+      "find": "streamlines",
+      "replace": "simplifies",
+      "family": "verbs"
+    },
+    {
+      "find": "streamlined",
+      "replace": "simplified",
+      "family": "verbs"
+    },
+    {
+      "find": "streamlining",
+      "replace": "simplifying",
+      "family": "verbs"
+    },
+    {
       "find": "spearhead",
       "replace": "lead",
+      "family": "verbs"
+    },
+    {
+      "find": "spearheads",
+      "replace": "leads",
+      "family": "verbs"
+    },
+    {
+      "find": "spearheaded",
+      "replace": "led",
+      "family": "verbs"
+    },
+    {
+      "find": "spearheading",
+      "replace": "leading",
       "family": "verbs"
     },
     {
@@ -242,13 +417,53 @@
       "family": "verbs"
     },
     {
+      "find": "underscored",
+      "replace": "showed",
+      "family": "verbs"
+    },
+    {
+      "find": "underscoring",
+      "replace": "showing",
+      "family": "verbs"
+    },
+    {
       "find": "cultivate",
       "replace": "build",
       "family": "verbs"
     },
     {
+      "find": "cultivates",
+      "replace": "builds",
+      "family": "verbs"
+    },
+    {
+      "find": "cultivated",
+      "replace": "built",
+      "family": "verbs"
+    },
+    {
+      "find": "cultivating",
+      "replace": "building",
+      "family": "verbs"
+    },
+    {
       "find": "amplify",
       "replace": "boost",
+      "family": "verbs"
+    },
+    {
+      "find": "amplifies",
+      "replace": "boosts",
+      "family": "verbs"
+    },
+    {
+      "find": "amplified",
+      "replace": "boosted",
+      "family": "verbs"
+    },
+    {
+      "find": "amplifying",
+      "replace": "boosting",
       "family": "verbs"
     },
     {
@@ -269,6 +484,31 @@
     {
       "find": "revolutionize",
       "replace": "change",
+      "family": "verbs"
+    },
+    {
+      "find": "revolutionizes",
+      "replace": "changes",
+      "family": "verbs"
+    },
+    {
+      "find": "revolutionized",
+      "replace": "changed",
+      "family": "verbs"
+    },
+    {
+      "find": "revolutionizing",
+      "replace": "changing",
+      "family": "verbs"
+    },
+    {
+      "find": "revolutionise",
+      "replace": "change",
+      "family": "verbs"
+    },
+    {
+      "find": "revolutionised",
+      "replace": "changed",
       "family": "verbs"
     },
     {
@@ -664,7 +904,17 @@
       "family": "openers"
     },
     {
+      "find": "i am excited to announce that",
+      "replace": "",
+      "family": "openers"
+    },
+    {
       "find": "i'm thrilled to share",
+      "replace": "",
+      "family": "openers"
+    },
+    {
+      "find": "i'm thrilled to share that",
       "replace": "",
       "family": "openers"
     },
